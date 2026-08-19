@@ -100,10 +100,12 @@ router.post('/', (req: Request<Record<string, unknown>, Record<string, unknown>,
         _logo_: utils.extractFilename(config.get('application.logo'))
       }
 
-      if (req.body.layout) {
-        const filePath: string = path.resolve(req.body.layout).toLowerCase()
+      if (req.body.layout && typeof req.body.layout === 'string') {
+        const viewsPath = path.resolve(__dirname, '../views').toLowerCase()
+        const filePath: string = path.resolve(viewsPath, req.body.layout).toLowerCase()
+        const isPathTraversal: boolean = !filePath.startsWith(viewsPath + path.sep) && filePath !== viewsPath
         const isForbiddenFile: boolean = (filePath.includes('ftp') || filePath.includes('ctf.key') || filePath.includes('encryptionkeys'))
-        if (!isForbiddenFile) {
+        if (!isPathTraversal && !isForbiddenFile) {
           res.render('dataErasureResult', {
             ...req.body,
             ...themeVars
